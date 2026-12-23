@@ -1,0 +1,14 @@
+title|105|CRAB REPLAY
+title|105|EVERY RUN RECORDED
+title|105|PICK ANY ISLAND
+title|105|FLY ANYWHERE
+title|105|SLOW IT DOWN
+title|105|JUMP TO ANY MOMENT
+text|50|REWATCH YOUR BEST RUNS
+text|50|Press F9 to keep it
+text|50|Start watching wherever you like
+text|50|Free camera, even while paused
+text|50|From 0.1x to 4x speed
+text|50|Just click the timeline
+text|50|A MOD FOR CRAB CHAMPIONS
+text|50|Needs UE4SS 4.0.0

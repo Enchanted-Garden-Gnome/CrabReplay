@@ -1,0 +1,14 @@
+.screenshots/
+.venv/
+__pycache__/
+*.log
+*.replay
+dist/
+CrabReplay/Scripts/settings.txt
+backups/
+Thumbs.db
+.claude/
+docs/local/
+.env
+trailer/out/
+trailer/text/raw/
