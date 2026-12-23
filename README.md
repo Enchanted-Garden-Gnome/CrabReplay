@@ -81,7 +81,8 @@ The buttons in the game's menus need the mouse; they cannot be chosen with a con
    `CrabChampions/Binaries/Win64` folder.
    This puts `dwmapi.dll` and a `ue4ss` folder there.
 2. Download `CrabReplay-<version>.zip` from the
-   [latest release](https://github.com/Enchanted-Garden-Gnome/CrabReplay/releases/latest) and unzip it.
+   [latest release](https://github.com/Enchanted-Garden-Gnome/CrabReplay/releases/latest) or from
+   [Nexus Mods](https://www.nexusmods.com/crabchampions/mods/59) and unzip it.
 3. Copy its `CrabReplay` folder into `Binaries/Win64/ue4ss/Mods/`, so that you get
    `ue4ss/Mods/CrabReplay/Scripts/main.lua`. The `enabled.txt` in it switches the mod on.
 4. Start the game and press **F9** in the lobby: the replay menu opens.
@@ -142,7 +143,7 @@ Tested on early access v2470.
 recorder can and cannot do was measured in [docs/findings/checks.md](docs/findings/checks.md).
 
 **Releases are automatic.** Every push to `main` runs the tests. If `CrabReplay/Scripts/version.lua` has a version that
-isn't released yet, the zip is built and published here. To release: change that version, add its section to
+isn't released yet, the zip is built, published here and uploaded to Nexus Mods. To release: change that version, add its section to
 [CHANGELOG.md](CHANGELOG.md), and push.
 
 ## License

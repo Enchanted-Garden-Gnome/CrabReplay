@@ -7,7 +7,9 @@ from style import style
 
 W, H = tl.W, tl.H
 _cache = {}
-TITLE_Y = {"PICK ANY ISLAND": 830, "JUMP TO ANY MOMENT": 150} # (clear of the mod's own screens)
+# title: (left, middle, height, height of the line under it), clear of the mod's own screens
+PLACES = {"PICK ANY ISLAND": (100, 830, 96, 46), "JUMP TO ANY MOMENT": (100, 150, 96, 46), "SEE THE WHOLE RUN": (100, 880, 96, 46),
+          "CHECK YOUR BUILD": (1130, 870, 60, 33)}
 
 
 def img(text, kind, height):
@@ -75,14 +77,15 @@ def frame(t):
     # the feature sections: a title low on the left, its line under it
     for a, b, title, sub in tl.SECTIONS:
         if a <= t <= b:
-            ti = img(title, "section", 96)
-            put(c, ti, 100 + ti.width / 2, TITLE_Y.get(title, H - 250), pop(t, a + 0.1, b - 0.1))
+            left, middle, big, small = PLACES.get(title, (100, H - 250, 96, 46))
+            ti = img(title, "section", big)
+            put(c, ti, left + ti.width / 2, middle, pop(t, a + 0.1, b - 0.1))
             if sub:
-                si = img(sub, "sub", 46)
+                si = img(sub, "sub", small)
                 st = pop(t, a + 0.45, b - 0.1, grow=0.25, tilt=0)
                 if st:
                     k = min(1.0, (t - a - 0.45) / 0.25)
-                    put(c, si, 100 + si.width / 2 - 40 * (1 - k), TITLE_Y.get(title, H - 250) + 100, (1.0, st[1], 0))
+                    put(c, si, left + si.width / 2 - 40 * (1 - k), middle + big + 4, (1.0, st[1], 0))
     # the end card
     if t >= tl.END:
         end = tl.TOTAL + 1

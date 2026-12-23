@@ -18,23 +18,37 @@ EDL = [
     (0.0, 4.0, "fight", 16.4, 1.0),       # the live fight
     (4.0, 4.0, "film", 9.6, 1.0),         # the same fight as a replay, behind the logo
     (8.0, 3.5, "fight", 11.9, 1.0),       # F9 is pressed
-    (11.5, 1.5, "ui", 11.4, 1.33),        # the menu: a run, then an island
-    (13.0, 2.0, "ui", 15.6, 1.1),
+    (11.5, 1.5, "stills", 0.0, 1.0),      # the menu: a run, then an island
+    (13.0, 2.0, "stills", 1.5, 1.0),
     (15.0, 2.5, "film", 79.2, 1.0),       # flying along, then around a paused moment
     (17.5, 2.5, "film", 32.9, 1.0),
     (20.0, 4.5, "film", 21.6, 1.0),       # slow motion
     (24.5, 1.75, "ui", 33.6, 1.0),        # two clicks on the timeline
     (26.25, 1.75, "ui", 38.3, 1.0),
-    (28.0, 6.0, "film", 120.0, 1.0),      # rising above the snow
+    (28.0, 2.5, "stills", 3.5, 1.0),      # the run stats, then the playhead with the inventory
+    (30.5, 3.5, "stills", 6.0, 1.0),
+    (34.0, 6.0, "film", 120.0, 1.0),      # rising above the snow
 ]
+# out/stills/*.png (from scenario/trailer_stats.lua) and how long each is shown: the recording "stills"
+STILLS = [("menu_runs", 1.5), ("menu_islands", 2.0), ("overview", 2.5)] + [(f"play_{i:02d}", 3.5 / 40) for i in range(40)] + [("play_39", 0.5)]
 
 
 def run(args):
     subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y"] + args, check=True)
 
 
+def stills():
+    lst = os.path.join(OUT, "stills", "list.txt")
+    with open(lst, "w") as fh:
+        for name, seconds in STILLS:
+            fh.write(f"file '{name}.png'\nduration {seconds}\n")
+    run(["-f", "concat", "-safe", "0", "-i", lst, "-r", "60", "-c:v", "libx264", "-crf", "8", "-pix_fmt", "yuv420p",
+         os.path.join(OUT, "raw_trailer_stills.mkv")])
+
+
 def build():
     import cards
+    stills()
     seg_dir = os.path.join(OUT, "segments")
     os.makedirs(seg_dir, exist_ok=True)
     grade = "eq=contrast=1.05:saturation=1.1:gamma=0.98,vignette=PI/7"

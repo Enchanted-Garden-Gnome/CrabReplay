@@ -12,3 +12,9 @@ text|50|From 0.1x to 4x speed
 text|50|Just click the timeline
 text|50|A MOD FOR CRAB CHAMPIONS
 text|50|Needs UE4SS 4.0.0
+title|105|SEE THE WHOLE RUN
+title|105|CHECK YOUR BUILD
+title|105|MAKE IT YOURS
+text|50|Portals, items, health, shields, kills and crystals
+text|50|Your inventory at any moment of the run
+text|50|Change the keys, the camera and the file size

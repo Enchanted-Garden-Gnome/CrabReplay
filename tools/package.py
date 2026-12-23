@@ -2,8 +2,8 @@
 
     python tools/package.py
 
-Writes dist/CrabReplay-<version>.zip and dist/release-notes.md. Prints `version=<version>`,
-in the form GitHub Actions reads as a step output.
+Writes dist/CrabReplay-<version>.zip and dist/release-notes.md. Prints `version=<version>` and the
+changelog as plain text (for the Nexus Mods page), in the form GitHub Actions reads as step outputs.
 The version comes from CrabReplay/Scripts/version.lua, the notes from that version's section of
 CHANGELOG.md.
 """
@@ -34,6 +34,18 @@ def changes(version: str) -> str:
     return match.group(1).strip()
 
 
+def plain_changes(version: str) -> str:
+    """The same for Nexus Mods, which shows no Markdown: one line per change."""
+    lines: list[str] = []
+    for line in changes(version).splitlines():
+        if line.startswith("- ") or not lines:
+            lines.append(line.removeprefix("- ").strip())
+        elif line.strip():
+            lines[-1] += " " + line.strip()
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", "\n".join(lines))
+    return text.replace("**", "").replace("`", "")
+
+
 def release_notes(version: str) -> str:
     install = ("**Install:** needs UE4SS 4.0.0. Unzip, then copy the `CrabReplay` folder into "
                "`Crab Champions/CrabChampions/Binaries/Win64/ue4ss/Mods/`.")
@@ -52,6 +64,7 @@ def main() -> None:
             zf.write(ROOT / name, name)
     (DIST / "release-notes.md").write_text(notes, encoding="utf-8")
     print(f"version={version}")
+    print(f"changelog<<END_OF_CHANGELOG\n{plain_changes(version)}\nEND_OF_CHANGELOG")
 
 
 if __name__ == "__main__":
