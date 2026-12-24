@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1
+
+- Drag along the timeline to see each moment as you go. The black "Jumping..." screen is gone: a still of the picture
+  stays up for the second it takes to bring back the bullets in the air.
+- What you have already watched drags smoothly, forward and backward, with the crab, enemies and bullets moving. The
+  mod notes where everything is while you watch, and keeps that with the replay for the next time. Explosions and
+  crystals are hidden while you drag.
+- Fixed: the game could crash when jumping during a big fight.
+- Fixed: jumps in big fights could take up to five seconds. They now take about one.
+- The key hints fit inside the bar.
+
 ## 1.0.0
 
 First version.

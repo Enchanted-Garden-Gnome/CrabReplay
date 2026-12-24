@@ -1,6 +1,8 @@
 --[[
     The controls while watching a replay: a bar at the bottom of the screen, its keys, and a cover over the picture
-    while the replay jumps or loads. bar.start() when a replay opens, bar.stop() back in the lobby.
+    while an island loads. Dragging on the timeline shows each moment with stand-ins or without bullets (see player.lua);
+    letting go is a whole jump, which a still of the last picture hides.
+    bar.start() when a replay opens, bar.stop() back in the lobby.
 
     A new island is a new world, and the screens of the old one go with it: then they are built again.
 --]]
@@ -23,6 +25,8 @@ local on, looping = false, false
 local hidden = false -- the H key
 local screen         -- { parts of the bar }; nil: to be built
 local cover          -- the text on the cover, nil while there is none, false while that is unknown
+local still = false  -- is a still of the picture up, to hide a jump? nil while that is unknown
+local drag           -- "held" while the mouse drags on the timeline, "let go" until its last moment is there
 local tagTime = 0
 
 local function corner()
@@ -36,6 +40,22 @@ function bar.timeline()
     return { x = x + PAD, y = y + 50, w = WIDTH - 2 * PAD, h = 16 }
 end
 
+-- Puts a still of the picture over it, until the next jump is done.
+local function freeze()
+    local targets = camera.picture()
+    if not targets then return end -- (then the cover hides the jump)
+    ui.hide("still")
+    local s = ui.screen("still")
+    local width, height = ui.size()
+    for i, target in ipairs(targets) do ui.target(s, target, 0, 0, width, height, i == 1 and 1 or 0.5) end
+    ui.show(s, COVER_LAYER)
+    still = true
+end
+local function thaw()
+    if still ~= false then ui.hide("still") end
+    still = false
+end
+
 local actions = {}
 function actions.previous() player.previousClip() end
 function actions.next() if player.index() < player.count() then player.nextClip() end end
@@ -43,8 +63,8 @@ function actions.pause() player.pause(not player.paused()) end
 function actions.slower() player.speed(playback.slower(player.speed())) end
 function actions.faster() player.speed(playback.faster(player.speed())) end
 function actions.camera() camera.toggle() end
-function actions.back() player.jump(player.position() - SKIP) end
-function actions.forward() player.jump(player.position() + SKIP) end
+function actions.back() freeze() player.jump(player.position() - SKIP) end
+function actions.forward() freeze() player.jump(player.position() + SKIP) end
 
 -- The crab's name tag follows H; a jump makes a new crab, so this is repeated.
 local function hideName(hide)
@@ -65,9 +85,8 @@ local ALWAYS = { slower = true, faster = true, camera = true, hide = true, pause
 local wasDown = {}
 -- Was the key pressed since the last call? ("Just pressed" alone lasts one frame, and this can miss a frame.)
 local function pressed(pc, name)
-    local key = game.key(name)
-    local down = pc:IsInputKeyDown(key)
-    local new = not wasDown[name] and (down or pc:WasInputKeyJustPressed(key))
+    local down = game.keyDown(pc, name)
+    local new = not wasDown[name] and down
     wasDown[name] = down
     return new
 end
@@ -75,8 +94,8 @@ end
 -- The line that says what the keys do.
 function bar.hint()
     local function key(control) return keyNames.label(settings.get(control)) end
-    return string.format("%s pause    %s %s speed    %s %s 5 s    %s camera    %s hide this    Esc leave    "
-        .. "Right mouse button turn    %s %s %s %s %s %s fly    Wheel distance", key("pause"), key("slower"), key("faster"),
+    return string.format("%s pause   %s %s speed   %s %s 5 s   %s camera   %s hide this   Esc leave   "
+        .. "Right mouse button turn   %s %s %s %s %s %s fly   Wheel distance", key("pause"), key("slower"), key("faster"),
         key("back"), key("forward"), key("camera"), key("hide"), key("flyForward"), key("flyLeft"), key("flyBack"),
         key("flyRight"), key("flyDown"), key("flyUp"))
 end
@@ -111,7 +130,7 @@ local function build()
     button(44, "+", "faster")
     at = left + inner - 230
     screen.camera = button(230, "", "camera")
-    ui.label(s, left, y + 124, inner, 22, 13, ui.DIM, bar.hint(), "text", true)
+    ui.label(s, left, y + 124, inner, 22, 12, ui.DIM, bar.hint(), "text", true)
     ui.show(s, BAR_LAYER)
 end
 
@@ -151,17 +170,31 @@ local function act(action)
     if ALWAYS[action] or not player.busy() then actions[action]() end
 end
 
+-- A press on the timeline and what follows it.
+local function dragging(pc, clicked)
+    local x, y = ui.mouse()
+    local t = screen.track
+    if clicked and not player.busy() and ui.inside({ x = t.x, y = t.y - 6, w = t.w, h = t.h + 12 }, x, y) then drag = "held" end
+    if not drag then return end
+    if drag == "held" then
+        if x then player.preview(playback.timeAt(x, t.x, t.w, player.length())) end
+        if hidden or not game.keyDown(pc, "LeftMouseButton") then drag = "let go" end
+    end
+    if drag == "let go" and player.previewed() then
+        drag = nil
+        freeze()
+        player.letGo()
+    end
+end
+
 local function input(pc)
     for _, action in ipairs(KEYS) do if pressed(pc, settings.get(action)) then act(action) end end
+    if drag then return dragging(pc) end
     if hidden then return end
     local b = ui.hit(screen.buttons)
     if not pressed(pc, "LeftMouseButton") then return end
     if b then return act(b.action) end
-    local x, y = ui.mouse()
-    local t = screen.track
-    if ui.inside({ x = t.x, y = t.y - 6, w = t.w, h = t.h + 12 }, x, y) and not player.busy() then
-        player.jump(playback.timeAt(x, t.x, t.w, player.length()))
-    end
+    dragging(pc, true)
 end
 
 local function step()
@@ -170,22 +203,26 @@ local function step()
     if pc and pressed(pc, "Escape") then return player.close() end
     if not player.hasWorld() or not game.inReplay() then
         -- (gone with the old world, or about to be; but this can also pass while the cover is still up, so it is not nil)
-        screen, cover = nil, false
+        screen, cover, still = nil, false, nil
+        if not player.hasWorld() then drag = nil end
         return
     end
     if not pc then return end
     if not screen then build() end
-    setCover(player.loading() and "Loading..." or player.busy() and "Jumping..." or nil)
+    if not player.busy() then thaw() end
+    setCover(player.opening() and "Loading..." or player.busy() and not still and not drag and "Jumping..." or nil)
     refresh()
     if hidden and os.clock() - tagTime > 0.1 then
         tagTime = os.clock()
         hideName(true)
     end
     input(pc)
+    local x, y = corner()
+    camera.freeCursor(drag ~= nil or not hidden and ui.inside({ x = x, y = y, w = WIDTH, h = HEIGHT }, ui.mouse()))
 end
 
 function bar.start()
-    on, hidden, screen, cover = true, false, nil, nil
+    on, hidden, screen, cover, still, drag = true, false, nil, nil, false, nil
     setCover("Loading...") -- (still in the lobby)
     if not looping then
         looping = true
@@ -197,6 +234,7 @@ function bar.stop()
     on, screen, cover = false, nil, nil
     ui.hide("bar")
     ui.hide("cover")
+    ui.hide("still")
 end
 
 return bar

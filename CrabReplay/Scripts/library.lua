@@ -25,6 +25,9 @@ local PREFIX = "crabreplay_"
 -- The file with a run's stats (see stats.lua). It belongs to the run and is deleted with it.
 function library.statsFile(id) return PREFIX .. id .. ".stats" end
 
+-- The file with the positions noted from a recording (see moves.lua). It is deleted with the recording.
+function library.movesFile(file) return (file:gsub("%.replay$", ".moves")) end
+
 local Library = {}
 Library.__index = Library
 
@@ -109,7 +112,7 @@ end
 
 function Library:remove(file)
     local name = file:match("^" .. PREFIX .. "([%w_]+%.%a+)$")
-    if not name or not (name:find("%.replay$") or name:find("%.stats$")) then return end -- (not ours, whatever the list says)
+    if not name or not (name:find("%.replay$") or name:find("%.stats$") or name:find("%.moves$")) then return end -- (not ours, whatever the list says)
     if not self.io.remove(file) then self.trash[#self.trash + 1] = file end
 end
 
@@ -117,7 +120,12 @@ end
 function Library:filterClips(run, keepClip)
     local kept = {}
     for _, c in ipairs(run.clips) do
-        if keepClip(c) then kept[#kept + 1] = c else self:remove(c.file) end
+        if keepClip(c) then
+            kept[#kept + 1] = c
+        else
+            self:remove(c.file)
+            self:remove(library.movesFile(c.file))
+        end
     end
     run.clips = kept
 end
@@ -163,7 +171,11 @@ function Library:tidy()
         local there = {}
         for _, c in ipairs(r.clips) do
             local size, why = self.io.size(c.file)
-            if size or why == "locked" or not c.length then there[#there + 1] = c end
+            if size or why == "locked" or not c.length then
+                there[#there + 1] = c
+            else
+                self:remove(library.movesFile(c.file))
+            end
         end
         r.clips = there -- (without the ones whose file is gone)
         self:filterClips(r, function(c) return c.length end)

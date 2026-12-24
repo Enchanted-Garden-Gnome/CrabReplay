@@ -64,6 +64,9 @@ files.write = writeTo
 function files.readStats(name) return files.read(files.folder .. name) end
 function files.writeStats(name, text) return writeTo(files.folder .. name, text) end
 
+-- The positions noted from a recording; the name comes from library.movesFile.
+files.readMoves, files.writeMoves = files.readStats, files.writeStats
+
 -- What the library needs (see library.lua).
 function files.io()
     return {

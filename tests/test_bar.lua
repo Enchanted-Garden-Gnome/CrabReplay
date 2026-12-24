@@ -5,7 +5,7 @@ local before = {}
 for _, name in ipairs(loaded) do before[name] = package.loaded[name] end
 local step
 LoopInGameThreadWithDelay = function(_, fn) step = fn end
-package.loaded.game = { controller = function() return player end, inReplay = function() return false end }
+package.loaded.game = { keyDown = function() return false end, controller = function() return player end, inReplay = function() return false end }
 package.loaded.ui = {
     size = function() assert(player, "asked for the screen's size without a player") return 1920, 1080 end,
     screen = function() assert(player, "made a screen without a player") return {} end,
@@ -13,7 +13,7 @@ package.loaded.ui = {
     show = function() drawn = drawn + 1 end,
 }
 package.loaded.log = { guarded = function(_, fn) return fn end }
-package.loaded.player = { hasWorld = function() return false end, loading = function() return true end }
+package.loaded.player = { hasWorld = function() return false end, opening = function() return true end }
 package.loaded.camera, package.loaded.playback, package.loaded.menu, package.loaded.bar = {}, {}, {}, nil
 local ok, err = pcall(function()
     local bar = require("bar")

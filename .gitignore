@@ -3,6 +3,7 @@
 __pycache__/
 *.log
 *.replay
+*.moves
 dist/
 CrabReplay/Scripts/settings.txt
 backups/

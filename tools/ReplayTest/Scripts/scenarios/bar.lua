@@ -13,9 +13,9 @@ local function position() -- in seconds, as the bar says
 end
 local function paused() local pc = game.controller() return pc ~= nil and game.statics():IsGamePaused(pc) end
 local function speed() return game.controller():GetWorld().PersistentLevel.WorldSettings.DemoPlayTimeDilation end
-local covered = {}
+local covered = {} -- what was seen: the cover's text, and "still"
 LoopInGameThreadWithDelay(100, function()
-    pcall(function() if game.inReplay() then for _, t in ipairs{ "Jumping...", "Loading..." } do covered[t] = covered[t] or sees(t) end end end)
+    pcall(function() if game.inReplay() then for _, t in ipairs{ "Jumping...", "Loading..." } do covered[t] = covered[t] or sees(t) end covered.still = covered.still or ui.shown("still") end end)
 end)
 
 -- Does it and waits until done() (at most 8 s), then checks it. input: "KEY C", or a function.
@@ -32,7 +32,7 @@ local function try(what, input, done, detail)
     end }
 end
 local function click(text) return function() return drive.clickText(text) end end
-local function near(offset) return function() return not sees("Jumping...") and math.abs(position() - before - offset) <= 1 end end
+local function near(offset) return function() return not ui.shown("still") and math.abs(position() - before - offset) <= 1 end end
 local function nameHidden() return game.replayCrab().PlayerNameWC:GetUserWidgetObject():GetRenderOpacity() == 0 end
 
 drive.run{
@@ -51,12 +51,12 @@ drive.run{
     { "picture", function(t) if t == 0 then drive.shot("bar") end return t >= 1.5 end },
     try("Right goes 5 s on, still paused", "KEY RIGHT", function() return near(5)() and paused() end, position),
     try("Left goes 5 s back", "KEY LEFT", function() return near(-5)() and paused() end, position),
-    { "the cover", function() return drive.check(covered["Jumping..."], "a cover hides the jump") or true end },
+    { "the still", function() return drive.check(covered.still and not covered["Jumping..."], "a still hides the jump, not a dark cover") or true end },
     try("a click on the timeline goes there", function()
         local r = bar.timeline()
         drive.clickAt(r.x + r.w / 2, r.y + r.h / 2)
         return true
-    end, function() local p, length = position() return not sees("Jumping...") and math.abs(p - length / 2) <= 2 end, position),
+    end, function() local p, length = position() return not ui.shown("still") and math.abs(p - length / 2) <= 2 end, position),
     try("Space plays again", "KEY SPACE", function() return not paused() and sees("Pause") end),
     try(". is faster", "KEY PERIOD", function() return sees("2x") and speed() == 2 end),
     try(", is slower", "KEY COMMA", function() return sees("1x") and speed() == 1 end),

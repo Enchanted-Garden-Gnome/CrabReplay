@@ -337,6 +337,22 @@ function tests.stats_stay_with_a_saved_run_until_it_is_deleted()
     eq(count(d.files), 0)
 end
 
+-- So are the positions noted from a recording (see moves.lua).
+function tests.positions_are_deleted_with_their_recording()
+    local d = fake() local lib = start(d)
+    local id = lib:newRun(GOLD).id
+    local f, g = clip(lib, d, 1), clip(lib, d, 2)
+    eq(L.movesFile(f), f:gsub("replay$", "moves"))
+    d.files[L.movesFile(f)], d.files[L.movesFile(g)] = 5, 5
+    lib:save() lib:lobby{ fromRun = true, canContinue = false }
+    eq(count(d.files), 4)
+    d.files[f] = nil -- (deleted by hand)
+    lib = start(d)
+    eq(count(d.files), 2)
+    lib:delete(id)
+    eq(count(d.files), 0)
+end
+
 function tests.stats_of_a_run_without_recordings_are_deleted()
     local d = fake() local lib = start(d)
     withStats(d, lib:newRun(GOLD))

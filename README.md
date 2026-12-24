@@ -47,7 +47,7 @@ themselves.
 | Space | pause and play |
 | `,` and `.` | slower and faster: 0.1x, 0.25x, 0.5x, 1x, 2x, 4x |
 | Left and Right | 5 seconds back or on |
-| Click on the timeline | go to that moment |
+| Click or drag on the timeline | go to that moment; while you drag you see each moment, smoothly where you have already watched |
 | C | switch between following the crab and flying freely |
 | Right mouse button + mouse | turn the view |
 | Mouse wheel | distance, while following |
@@ -120,7 +120,11 @@ Other mods may use the same keys, which the page cannot see.
 - **Your own shots are all there.** The enemies' bullets are not stored by the game; the replay makes
   them again from what each enemy did, so now and then there is one too many or too few.
 - **After a jump** the replay starts 6 seconds early and hurries to the moment you asked for, so that
-  the bullets in the air are there. That takes about a second.
+  the bullets in the air are there. That takes about a second; until then you see a still of the picture.
+- **Dragging on the timeline** is smooth over the parts you have already watched, also in an earlier session. Enemies and
+  bullets are then stand-ins: close to where they really were, without explosions, crystals or attack animations.
+  Parts you have not watched yet show one picture after the other. The positions are kept in `.moves` files next
+  to the recordings, about 1 to 3 MB per watched minute, and are deleted with the replay.
 - The recording has no health, ammo or items on screen, and it can only play forward.
 - Not recorded: runs with friends, the lobby, Arcade and Holdout.
 - If the game crashes, or you close it in the middle of an island, that island is missing from the

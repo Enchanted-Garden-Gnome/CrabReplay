@@ -1,6 +1,7 @@
 -- The cover goes away once an island has loaded, whichever island is opened. Uses saved recordings (REUSE).
 local drive, list = require("drive"), require("list")
 local player, camera, bar, ui, game = require("player"), require("camera"), require("bar"), require("ui"), require("game")
+require("settings").read(nil)
 local clips = {}
 for _, c in ipairs(list.runs()[1].clips) do if c.map and (c.length or 0) > 10 then clips[#clips + 1] = c end end
 local open = false

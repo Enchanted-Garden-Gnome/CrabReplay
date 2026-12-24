@@ -129,6 +129,14 @@ function ui.image(screen, texture, x, y, w, h, tint)
     ui.place(screen, image, x, y, w, h)
 end
 
+-- A render target, e.g. from camera.picture().
+function ui.target(screen, target, x, y, w, h, opacity)
+    local image = new("Image", screen.tree)
+    image:SetBrushResourceObject(target)
+    image:SetOpacity(opacity)
+    ui.place(screen, image, x, y, w, h)
+end
+
 function ui.move(part, x, y) part.slot:SetPosition({ X = x, Y = y }) end
 
 local function centred(tree, content)
