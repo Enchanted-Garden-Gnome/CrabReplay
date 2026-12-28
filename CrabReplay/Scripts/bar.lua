@@ -113,6 +113,11 @@ local function build()
     local t = screen.track
     ui.box(s, ui.TRACK, t.x, t.y, t.w, t.h)
     screen.fill = ui.box(s, ui.FILL, t.x, t.y, 1, t.h)
+    if clip.saved then -- the moment at which the run was saved
+        local at = t.w * math.min(1, clip.saved / math.max(clip.length or 0, 0.1))
+        ui.box(s, ui.SAVED, t.x + math.min(at, t.w - 2) - 2, t.y - 6, 4, t.h + 12)
+        ui.label(s, left + inner - 390, y + 17, 250, 26, 14, ui.SAVED, menu.savedText(clip))
+    end
     local at = left
     local function button(width, text, action)
         local b = ui.button(s, at, row, width, 40, 16, text, action)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Save a run in the middle of it, and that moment is marked: in the list of islands, on the replay's timeline and in the run
+  stats, where a click on the mark goes there. Runs saved before this version have no mark.
+
 ## 1.0.1
 
 - Drag along the timeline to see each moment as you go. The black "Jumping..." screen is gone: a still of the picture

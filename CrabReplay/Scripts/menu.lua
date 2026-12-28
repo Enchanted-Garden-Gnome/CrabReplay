@@ -6,6 +6,7 @@
 local game = require("game")
 local ui = require("ui")
 local playback = require("playback")
+local library = require("library")
 local settings = require("settings")
 local keys = require("keys")
 local options = require("options")
@@ -29,6 +30,8 @@ function menu.rows(runs, build)
         local seconds, bytes = 0, 0
         for _, c in ipairs(run.clips) do seconds, bytes = seconds + (c.length or 0), bytes + (c.size or 0) end
         local detail = string.format("%d island%s  %s  %.0f MB", #run.clips, #run.clips == 1 and "" or "s", playback.clock(seconds), bytes / 1e6)
+        local moment = library.savedMoment(run)
+        if moment then detail = string.format("%s  saved on island %d at %s", detail, moment.island, playback.clock(moment.at)) end
         if run.build ~= build then detail = detail .. "  made with another game version" end
         rows[i] = { id = run.id, title = string.format("%s  %s  %s", run.date, run.difficulty, resultText(run)), detail = detail }
     end
@@ -45,6 +48,9 @@ function menu.islandRows(run)
     end
     return rows
 end
+
+-- For the island on which the run was saved in the middle of it.
+function menu.savedText(clip) return clip.saved and "Saved here at " .. playback.clock(clip.saved) or nil end
 
 -- What the menu says during a run. run: the one being recorded, or nil; how: "on", "stopped", "failed" or "off".
 local HOW = { on = "This run is being recorded.", stopped = "Recording is stopped for this run. The next run is recorded again.",
@@ -146,6 +152,11 @@ local function draw()
             if run then
                 button(left, rowY, inner, ROW, 19, "", { "play", i })
                 ui.label(screen, left + 18, rowY + 18, inner - 36, 30, 19, ui.TEXT, islands[i])
+                local saved = menu.savedText(run.clips[i])
+                if saved then
+                    ui.box(screen, ui.SAVED, left, rowY, 6, ROW)
+                    ui.label(screen, left + inner - 260, rowY + 20, 250, 28, 15, ui.SAVED, saved)
+                end
             else
                 button(left, rowY, inner, ROW, 19, "", { "open", rows[i].id })
                 ui.label(screen, left + 18, rowY + 7, inner - 36, 28, 18, ui.TEXT, rows[i].title)

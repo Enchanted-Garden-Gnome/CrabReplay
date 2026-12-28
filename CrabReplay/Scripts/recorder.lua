@@ -158,6 +158,12 @@ function recorder.check()
     return true
 end
 
+-- Seconds since the recording began, or nil.
+function recorder.elapsed()
+    local now = startedAt and game.worldTime()
+    return now and now - startedAt or nil
+end
+
 function recorder.recording() return startedAt ~= nil end
 
 -- Stops; returns the recording's length in seconds.

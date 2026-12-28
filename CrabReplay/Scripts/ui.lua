@@ -32,6 +32,7 @@ ui.BUTTON, ui.HOVER, ui.OFF = hex("34405c"), hex("465680"), hex("20242e")
 ui.RED, ui.RED_HOVER = hex("a83a3a"), hex("ef4444")
 ui.GO, ui.GO_HOVER = hex("2f8f55"), hex("3fb36c")
 ui.TRACK, ui.FILL = hex("34405c"), hex("ffc04d")
+ui.SAVED = hex("ff6fb5") -- the moment at which a run was saved
 ui.TEXT, ui.DIM, ui.WARN = hex("e8e8e8"), hex("9aa3b5"), hex("ff8c8c")
 
 local FONTS = { title = "/Game/UI/Font/Chunky_Font.Chunky_Font", text = "/Game/UI/Font/Bold_Font.Bold_Font" }

@@ -9,8 +9,9 @@
         io.date() -> "2026-12-22 15:00"                            io.now() -> seconds, a whole number
 
     A run is { id, date, difficulty, state, saved, result, build, clips }, with state "playing", "unfinished" (it
-    can be continued) or "finished". A clip is one island: { file, island, type, map, length, size }; it has no
-    length while it is being recorded.
+    can be continued) or "finished". A clip is one island: { file, island, type, map, length, size, saved }; it
+    has no length while it is being recorded. saved: the second at which the player saved the run, if that was on
+    this island and not after the run.
 
     The list is text, written again after every change: a version line, one "run" line per run with its "clip"
     lines below it, and an "end" line that shows the list is complete. "trash" lines are files that could not be
@@ -27,6 +28,11 @@ function library.statsFile(id) return PREFIX .. id .. ".stats" end
 
 -- The file with the positions noted from a recording (see moves.lua). It is deleted with the recording.
 function library.movesFile(file) return (file:gsub("%.replay$", ".moves")) end
+
+-- Where this run was saved in the middle of it: { island, at = seconds }, or nil.
+function library.savedMoment(run)
+    for _, c in ipairs(run and run.clips or {}) do if c.saved then return { island = c.island, at = c.saved } end end
+end
 
 local Library = {}
 Library.__index = Library
@@ -48,7 +54,7 @@ local function serialize(runs, trash)
     for _, r in ipairs(runs) do
         out[#out + 1] = line("run", r.id, r.date, r.difficulty, r.state, r.saved and 1 or 0, r.result, r.build)
         for _, c in ipairs(r.clips) do
-            out[#out + 1] = line("clip", c.file, c.island, c.type, c.map, c.length, c.size)
+            out[#out + 1] = line("clip", c.file, c.island, c.type, c.map, c.length, c.size, c.saved)
         end
     end
     out[#out + 1] = LAST
@@ -76,7 +82,7 @@ local function parse(text)
             if #runs == 0 or not island then return nil end
             local clips = runs[#runs].clips
             clips[#clips + 1] = { file = f[1], island = math.tointeger(island) or island, type = f[3], map = f[4],
-                length = tonumber(f[5]), size = tonumber(f[6]) }
+                length = tonumber(f[5]), size = tonumber(f[6]), saved = tonumber(f[7]) }
         end
     end
     return runs, trash
@@ -280,12 +286,16 @@ function Library:dropClip()
 end
 
 -- The player wants to keep the current run: "saved", "already", "failed" (the disk), or nil without a run.
-function Library:save()
+-- at: the second of the island being recorded; saving in the middle of a run marks that moment.
+function Library:save(at)
     if not self.run then return nil end
     if self.run.saved then return "already" end
     self.run.saved = true
+    local clip = self.run.state ~= "finished" and (self.clip or self.run.clips[#self.run.clips]) or nil
+    if clip then clip.saved = clip == self.clip and at or clip.length end -- (between islands: the end of the last one)
     if self:write() then return "saved" end
     self.run.saved = false
+    if clip then clip.saved = nil end
     return "failed"
 end
 

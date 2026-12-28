@@ -15,7 +15,7 @@ local function picture(name) return { "picture " .. name, function(t) if t == 0 
 local closed, watched = 0, nil
 local function show(run, latest)
     local at = os.clock()
-    timeline.open{ run = run, title = "Prismatic, " .. #run.islands .. " islands", latest = latest, canPlay = function(i) return i ~= 1 end,
+    timeline.open{ run = run, title = "Prismatic, " .. #run.islands .. " islands", latest = latest, saved = { island = 3, at = 21 }, canPlay = function(i) return i ~= 1 end,
         play = function(i, t) watched = { i, t } end, onClose = function() closed = closed + 1 end }
     return (os.clock() - at) * 1000
 end
@@ -24,6 +24,11 @@ drive.run{
     { "open", function() drive.log("8 islands: %.0f ms", show(sample.run(8))) return true end }, picture("start"),
     { "symbols", function() return drive.check(not sees("Arena", true) and not sees("Shop", true) and not sees("Spiked", true) and not sees("Critical", true), "symbols instead of the types") or true end },
     { "inventory", function() click("Show inventory") click("More stats") drive.check(sees("Hide inventory") and sees("Damage dealt"), "both parts open") return true end },
+    { "the moment of saving", function()
+        click("Saved at 0:21")
+        drive.check(sees("Island 3 at 0:21"), "a click on it goes there")
+        return true
+    end }, picture("saved"),
     { "a moment", function()
         local r = drive.textAt("+2 more") -- (on island 4)
         mouse = { x = r.x + r.w * 0.9, y = r.y + 100 }

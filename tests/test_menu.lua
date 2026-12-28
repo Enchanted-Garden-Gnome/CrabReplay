@@ -26,6 +26,10 @@ local islands = menu.islandRows(run{ clips = { { island = 5, type = "Arena", map
 eq(islands[1], "Island 5  Tropical  Arena  1:35")
 eq(islands[2], "Island 6  Arctic  Shop  62:05")
 
+-- where a run was saved in the middle of it
+eq(menu.savedText({ island = 5, length = 95, saved = 32.7 }), "Saved here at 0:32") eq(menu.savedText({ island = 5, length = 95 }), nil)
+eq(menu.rows({ run{ clips = { { island = 5, length = 95, saved = 32.7 } } } }, "2470")[1].detail, "1 island  1:35  0 MB  saved on island 5 at 0:32")
+
 -- pages of 8
 eq(menu.pages(0), 1) eq(menu.pages(8), 1) eq(menu.pages(9), 2) eq(menu.pages(28), 4)
 

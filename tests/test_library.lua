@@ -337,6 +337,44 @@ function tests.stats_stay_with_a_saved_run_until_it_is_deleted()
     eq(count(d.files), 0)
 end
 
+-- Saving in the middle of a run is remembered with the island: something worth finding again has just happened.
+function tests.the_moment_of_saving_is_remembered()
+    local d = fake() local lib = start(d)
+    lib:newRun(GOLD) clip(lib, d, 1)
+    local f = lib:beginClip{ island = 2, type = "Arena", map = "Tropical_Arena_A" }
+    d.files[f] = 1000
+    eq(lib:save(31.5), "saved") eq(lib:save(40), "already")
+    lib:endClip(60) clip(lib, d, 3)
+    lib:lobby{ fromRun = true, canContinue = true }
+    lib = start(d)
+    local clips = lib:saved()[1].clips
+    eq(clips[1].saved, nil) eq(clips[2].saved, 31.5) eq(clips[3].saved, nil)
+    eq(L.savedMoment(lib:saved()[1]).island, 2) eq(L.savedMoment(lib:saved()[1]).at, 31.5)
+    -- an island played again after continuing: that moment is no longer in the replay
+    lib:continueRun(continueAt(2))
+    eq(L.savedMoment(lib:current()), nil)
+end
+
+function tests.saving_between_islands_marks_the_end_of_the_last_one()
+    local d = fake() local lib = start(d)
+    lib:newRun(GOLD) clip(lib, d, 1)
+    lib:save(nil)
+    eq(lib:current().clips[1].saved, 60)
+end
+
+function tests.saving_a_finished_run_marks_nothing()
+    local d = fake() local lib = start(d)
+    lib:newRun(GOLD) clip(lib, d, 1) lib:finish("win")
+    eq(lib:save(nil), "saved") eq(L.savedMoment(lib:current()), nil)
+end
+
+function tests.a_failed_save_marks_nothing()
+    local d = fake() local lib = start(d)
+    lib:newRun(GOLD) clip(lib, d, 1)
+    d.writable = false
+    eq(lib:save(nil), "failed") eq(L.savedMoment(lib:current()), nil)
+end
+
 -- So are the positions noted from a recording (see moves.lua).
 function tests.positions_are_deleted_with_their_recording()
     local d = fake() local lib = start(d)

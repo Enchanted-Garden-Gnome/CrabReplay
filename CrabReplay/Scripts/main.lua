@@ -31,7 +31,8 @@ if not settings.load(function() return files.read(SETTINGS) end, function(text) 
 end
 local function recordingOn() return settings.get("record") == 1 end
 
-local lib = require("library").new(files.io(), function(text) log.info("%s", text) end)
+local library = require("library")
+local lib = library.new(files.io(), function(text) log.info("%s", text) end)
 local watch = require("watcher").new()
 
 local failed = false      -- recording broke; no more of it in this run
@@ -61,7 +62,7 @@ end
 
 local function save()
     local run = lib:current()
-    local result = lib:save()
+    local result = lib:save(recorder.elapsed())
     if not result then return end
     log.info("save: %s", result)
     note("write")
@@ -131,7 +132,7 @@ local function showRunStats(over)
     end
     buttons.over(nil)
     local opened = timeline.open{
-        run = stats, latest = true, title = runTitle(stats),
+        run = stats, latest = true, title = runTitle(stats), saved = library.savedMoment(lib:current()),
         onClose = function()
             goingBack = true
             ExecuteInGameThreadWithDelay(BACK_MS, log.guarded("back to the menu", back))
@@ -149,7 +150,7 @@ local function showSavedStats(run)
     if not stats or #stats.islands == 0 then return game.notify("The stats of this run cannot be read") end
     menu.suspend()
     timeline.open{
-        run = stats, title = string.format("%s, %s", run.date, run.difficulty), onClose = menu.resume,
+        run = stats, title = string.format("%s, %s", run.date, run.difficulty), saved = library.savedMoment(run), onClose = menu.resume,
         canPlay = function(island) return clipOf(run, island) ~= nil end,
         play = function(island, at)
             menu.close()
@@ -190,7 +191,7 @@ local function openRunMenu(state)
             local stats = collect.current()
             if not stats then return end
             menu.suspend()
-            timeline.open{ run = stats, latest = true, title = runTitle(stats), onClose = menu.resume }
+            timeline.open{ run = stats, latest = true, title = runTitle(stats), saved = library.savedMoment(lib:current()), onClose = menu.resume }
         end,
         changed = changed,
     }

@@ -51,6 +51,13 @@ function T.placeOf(cols, i, t)
     return c.x + (c.length > 0 and math.min(1, t / c.length) or 0) * c.w
 end
 
+-- The island (its place in the list) and the time of { island = its number, at = seconds }; nil if it is not there.
+function T.savedIn(run, moment)
+    for i, is in ipairs(moment and run.islands or {}) do
+        if is.island == moment.island then return i, math.min(moment.at, is.length) end
+    end
+end
+
 function T.scroll(x, all, view) return math.max(0, math.min(x, all - view)) end
 
 local function level(v) return v.health + v.armor end
@@ -162,6 +169,7 @@ local function place(is) return (is.map or ""):match("^[^_]+") or "" end
 local BIOME = { Tropical = ui.hex("2b5a4a"), Arctic = ui.hex("2f5078"), Volcanic = ui.hex("6b3a34") }
 local HEALTH_FILL, HEALTH_LINE, PLATE, FRONT = ui.hex("24483a"), ui.hex("6fcf97"), ui.hex("4f78bd"), ui.hex("a9c5f7")
 local KILLS_FILL, KILLS_LINE, CRYSTALS_FILL, CRYSTALS_LINE = ui.hex("4a2723"), ui.hex("e5786d"), ui.hex("33294f"), ui.hex("9b7ae6")
+local SAVED_TAG, SAVED_HOVER, SAVED_W = ui.hex("a8326c"), ui.hex("cc4688"), 140
 local SELECTED, LINE, DARK = ui.hex("1f2635"), ui.hex("2a3142"), ui.hex("12151c")
 
 local function panelHeight()
@@ -329,12 +337,25 @@ local function draw()
     end
 
     local top = y + TOP
+    local savedX = open.savedIsland and T.placeOf(open.cols, open.savedIsland, open.savedTime)
+    if savedX then ui.box(screen, ui.SAVED, sx + savedX / all * view - 2, sy - 6, 4, 36) end
     for _, r in ipairs{ { HEAD - 29, "Island" }, { PORTAL + 4, "Portal" }, { ITEMS + 2, "Items" }, { HEALTH + 4, "Health", HEALTH_LINE },
         { SHIELDS + 4, "Shields", FRONT }, { KILLS + 4, "Kills", KILLS_LINE },
         { CRYSTALS + 4, "Crystals", CRYSTALS_LINE } } do
         ui.label(screen, x + PAD, top + r[1], LABELS, 26, 15, r[3] or ui.TEXT, r[2])
     end
     for i in ipairs(open.cols) do drawIsland(screen, button, i, left, top, view) end
+    -- the moment at which the run was saved: a line through its column, and a button to go there
+    local mark = savedX and savedX - open.scroll
+    if mark and mark >= 0 and mark <= view then
+        ui.box(screen, ui.SAVED, left + math.min(mark, view - 3), top + HEAD, 3, BOTTOM - HEAD)
+        -- (in the island's header, right of its number and symbol)
+        local c = open.cols[open.savedIsland]
+        local from = math.max(c.x - open.scroll, 0) + 100
+        local to = math.min(c.x - open.scroll + c.w, view) - SAVED_W - 6
+        button(left + math.max(0, math.min(math.max(mark - SAVED_W / 2, from), to)), top + 6, SAVED_W, 24, 11,
+            "Saved at " .. playback.clock(open.savedTime), { "saved" }, SAVED_TAG, SAVED_HOVER)
+    end
     open.area = { x = left, y = top, w = view, h = BOTTOM }
     open.head = ui.box(screen, ui.TEXT, left, top + HEAD, 3, BOTTOM - HEAD)
     ui.show(screen, LAYER)
@@ -500,7 +521,9 @@ local function select(i, t)
     if other then draw() else drawDetails() end -- (the island's column is lit up)
 end
 
--- what = { run = the stats, title, latest = start at the end of the run, play(island, seconds) and
+function actions.saved() select(open.savedIsland, open.savedTime) end
+
+-- what = { run = the stats, title, saved = the moment the run was saved (see library.savedMoment) or nil, latest = start at the end of the run, play(island, seconds) and
 -- canPlay(island) if it can be watched, onClose() }
 function T.open(what)
     if open or #what.run.islands == 0 then return false end
@@ -508,6 +531,7 @@ function T.open(what)
     open = { what = what, run = run, title = what.title, cols = T.columns(run), scroll = 0, island = 1, time = 0, maxHealth = 1, maxArmor = 200,
         maxKills = 1, maxCrystals = 1,
         kills = {}, killsSoFar = {}, controller = game.controller():GetAddress() }
+    open.savedIsland, open.savedTime = T.savedIn(run, what.saved)
     local sum = 0
     for i, is in ipairs(run.islands) do
         for _, v in ipairs(run:course(i)) do open.maxHealth, open.maxArmor = math.max(open.maxHealth, v.max), math.max(open.maxArmor, v.armor) end

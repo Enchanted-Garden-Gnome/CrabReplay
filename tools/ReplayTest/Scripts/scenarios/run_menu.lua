@@ -60,6 +60,8 @@ step("start a run", drive.newRun)
 arrive(1)
 key("the key in a fight saves", function()
     drive.check(list.runs()[1].saved and not menuOpen() and heard("Replay will be saved"), "saved, and no menu")
+    local at = list.runs()[1].clips[1].saved
+    drive.check(at ~= nil and at > 2 and at < 20, "the moment is noted", tostring(at))
 end)
 key("again in a fight", function() drive.check(not menuOpen() and heard("Clear the island to open the menu"), "no menu, and it says why") end)
 clear()
@@ -77,7 +79,7 @@ click("Low", function()
 end)
 picture("fidelity")
 click("Back", function() sees("This run") end)
-click("RUN STATS", function() drive.check(ui.shown("stats") and not menuOpen(), "the stats are open") end)
+click("RUN STATS", function() drive.check(ui.shown("stats") and not menuOpen(), "the stats are open") sees("Saved at 0:", true) end)
 picture("stats")
 act("Esc", function() bound[Key.ESCAPE]() end, function() drive.check(menuOpen() and not ui.shown("stats") and cursor(), "back in the menu") end)
 key("the key closes it", function() drive.check(not menuOpen() and not cursor(), "closed, and the mouse is the game's again") end)
@@ -121,7 +123,28 @@ key("the replay menu", function()
     drive.check(#runs == 1 and runs[1].saved and #runs[1].clips == 2, "the saved run has the two islands")
     sees("Replays") sees("RECORDING: ON") sees("2 islands", true)
 end)
-key("close it", function() drive.check(not menuOpen(), "closed") end)
+local function clickOn(part, look)
+    act("click on " .. part, function()
+        at = drive.textAt(part, true)
+        if drive.check(at ~= nil, "there is: " .. part) then bound[Key.LEFT_MOUSE_BUTTON]() end
+    end, look)
+end
+clickOn("saved on island 1 at", function() sees("Saved here at", true) end)
+picture("islands")
+click("Stats", function() sees("Saved at 0:", true) end)
+picture("saved_stats")
+act("Esc from the stats", function() bound[Key.ESCAPE]() end, function() drive.check(menuOpen(), "back in the menu") end)
+clickOn("Island 1  ", function() end)
+steps[#steps + 1] = { "watch it", function(t) return t > 3 and ui.shown("bar") and not require("player").busy() end, 30 }
+steps[#steps + 1] = { "the mark on the bar", function(t)
+    if t == 0 then
+        drive.check(drive.textAt("Saved here at", true) ~= nil, "it says when")
+        drive.log("SHOT bar") require("game").console("shot showui")
+    end
+    return t >= 1.5
+end }
+steps[#steps + 1] = { "leave it", function(t) if t == 0 then bound[Key.ESCAPE]() end return t > 1 and drive.inLobby() end, 30 }
+step("the lobby settles", function(t) return t >= 3 end)
 step("another run", drive.newRun)
 arrive(1)
 step("is recorded", function()

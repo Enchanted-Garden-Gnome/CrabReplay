@@ -16,7 +16,8 @@ your crab, pause, slow down, speed up, and jump to any moment.
 Every single-player run is recorded by itself, unless you [turn recording off](#settings). **It is only kept if you save it:**
 
 - Choose **Save Replay** in the pause menu, or press **F9**, at any time during a run. The whole run is
-  saved, including what comes after.
+  saved, including what comes after. The moment you saved is marked in pink in the list of islands, on the
+  replay's timeline and in the run stats, so you can find it again.
 - Or click **Save Replay** on the end screen, win or lose.
 
 A run you didn't save is deleted when it is over and you are back in the lobby. If you quit in the

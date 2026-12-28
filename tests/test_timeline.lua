@@ -29,6 +29,12 @@ i, t = T.momentAt(cols, 1e6) eq(i, 3) near(t, 600)
 near(T.placeOf(cols, 1, 30), cols[1].w / 2) near(T.placeOf(cols, 3, 600), cols[3].x + cols[3].w)
 i, t = T.momentAt(cols, cols[2].x + 5) eq(i, 2) near(t, 0) -- (an island of no length)
 
+-- the moment of saving, by the island's number; a run can lack that island
+local kept = run{ 60, 30 }
+i, t = T.savedIn(kept, { island = 2, at = 12 }) eq(i, 2) eq(t, 12)
+i, t = T.savedIn(kept, { island = 2, at = 99 }) eq(t, 30)
+eq(T.savedIn(kept, { island = 7, at = 1 }), nil) eq(T.savedIn(kept, nil), nil)
+
 -- scrolling stops at the ends; a run that fits does not scroll
 eq(T.scroll(5000, 2000, 1500), 500) eq(T.scroll(-20, 2000, 1500), 0) eq(T.scroll(300, 1000, 1500), 0)
 
